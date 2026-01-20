@@ -1,0 +1,708 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>狼狗杀发牌器</title>
+    <meta charset="utf-8">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { 
+            font-family: Arial, sans-serif; 
+            background: #1a1a2e;
+            color: white;
+            padding: 20px;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        
+        .header {
+            text-align: center;
+            margin: 30px 0;
+        }
+        
+        .header h1 {
+            font-size: 2.5rem;
+            color: #4cc9f0;
+            margin-bottom: 10px;
+        }
+        
+        .mode-selector {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin: 30px 0;
+        }
+        
+        .mode-btn {
+            padding: 15px 25px;
+            background: #4361ee;
+            border: none;
+            border-radius: 10px;
+            color: white;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        
+        .mode-btn.active {
+            background: #3a0ca3;
+        }
+        
+        .config-panel, .view-panel {
+            background: #16213e;
+            padding: 25px;
+            border-radius: 15px;
+            margin: 20px 0;
+        }
+        
+        .config-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            margin: 20px 0;
+        }
+        
+        .config-group {
+            flex: 1;
+            min-width: 180px;
+        }
+        
+        .config-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #a5b4fc;
+        }
+        
+        input, select {
+            width: 100%;
+            padding: 12px;
+            background: #0f3460;
+            border: 2px solid #4361ee;
+            border-radius: 8px;
+            color: white;
+            font-size: 1rem;
+        }
+        
+        .preset-buttons {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin: 20px 0;
+        }
+        
+        .preset-btn {
+            padding: 10px 15px;
+            background: #7209b7;
+            border: none;
+            border-radius: 8px;
+            color: white;
+            cursor: pointer;
+        }
+        
+        .action-buttons {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin: 30px 0;
+        }
+        
+        .action-btn {
+            padding: 15px 30px;
+            font-size: 1.1rem;
+            background: #4cc9f0;
+            border: none;
+            border-radius: 10px;
+            color: #1a1a2e;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        
+        .action-btn.reset {
+            background: #f72585;
+            color: white;
+        }
+        
+        .role-card {
+            background: white;
+            color: #1a1a2e;
+            border-radius: 12px;
+            padding: 20px;
+            margin: 15px 0;
+            border-left: 6px solid;
+        }
+        
+        .role-card.wolf { border-color: #f72585; }
+        .role-card.dog { border-color: #4361ee; }
+        .role-card.neutral { border-color: #4cc9f0; }
+        
+        .role-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+        
+        .role-name {
+            font-size: 1.3rem;
+            font-weight: bold;
+        }
+        
+        .role-faction {
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            font-weight: bold;
+            color: white;
+        }
+        
+        .wolf .role-faction { background: #f72585; }
+        .dog .role-faction { background: #4361ee; }
+        .neutral .role-faction { background: #4cc9f0; }
+        
+        .share-section {
+            background: #0f3460;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 30px 0;
+        }
+        
+        #shareLink {
+            width: 100%;
+            padding: 12px;
+            background: #16213e;
+            border: 1px solid #4361ee;
+            color: white;
+            margin: 10px 0;
+            border-radius: 6px;
+        }
+        
+        .player-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+        }
+        
+        .player-table th, .player-table td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #2d3748;
+        }
+        
+        .player-table th {
+            background: #0f3460;
+            color: #a5b4fc;
+        }
+        
+        .hidden {
+            display: none;
+        }
+        
+        @media (max-width: 600px) {
+            .mode-selector {
+                flex-direction: column;
+            }
+            
+            .config-row {
+                flex-direction: column;
+            }
+            
+            .action-buttons {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>🐺 狼狗杀发牌器 🐕</h1>
+        <p>线下聚会 · 快速发牌 · 手机查看</p>
+    </div>
+    
+    <div class="mode-selector">
+        <button class="mode-btn active" onclick="showMode('host')">房主发牌</button>
+        <button class="mode-btn" onclick="showMode('player')">玩家查看</button>
+    </div>
+    
+    <!-- 房主模式 -->
+    <div id="hostMode">
+        <div class="config-panel">
+            <h2>⚙️ 游戏配置</h2>
+            
+            <div class="config-row">
+                <div class="config-group">
+                    <label>👥 总人数 (5-10)</label>
+                    <select id="totalPlayers">
+                        <option value="5">5人</option>
+                        <option value="6" selected>6人</option>
+                        <option value="7">7人</option>
+                        <option value="8">8人</option>
+                        <option value="9">9人</option>
+                        <option value="10">10人</option>
+                    </select>
+                </div>
+                
+                <div class="config-group">
+                    <label>🐺 狼派人数</label>
+                    <select id="wolfCount">
+                        <option value="1">1狼</option>
+                        <option value="2" selected>2狼</option>
+                        <option value="3">3狼</option>
+                    </select>
+                </div>
+                
+                <div class="config-group">
+                    <label>🐕 狗派人数</label>
+                    <select id="dogCount">
+                        <option value="2">2狗</option>
+                        <option value="3" selected>3狗</option>
+                        <option value="4">4狗</option>
+                        <option value="5">5狗</option>
+                    </select>
+                </div>
+                
+                <div class="config-group">
+                    <label>⚖️ 中立人数</label>
+                    <select id="neutralCount">
+                        <option value="1" selected>1中</option>
+                        <option value="2">2中</option>
+                        <option value="3">3中</option>
+                    </select>
+                </div>
+            </div>
+            
+            <div class="preset-buttons">
+                <button class="preset-btn" onclick="setPreset('5人局')">5人局 (1狼3狗1中)</button>
+                <button class="preset-btn" onclick="setPreset('6人局')">6人局 (2狼3狗1中)</button>
+                <button class="preset-btn" onclick="setPreset('8人局')">8人局 (2狼4狗2中)</button>
+            </div>
+        </div>
+        
+        <div class="action-buttons">
+            <button class="action-btn" onclick="generateRoles()">🎲 生成角色分配</button>
+            <button class="action-btn reset" onclick="resetGame()">🔄 重新开始</button>
+        </div>
+        
+        <div id="results" class="hidden">
+            <h2>🎴 角色分配结果</h2>
+            
+            <table class="player-table">
+                <thead>
+                    <tr>
+                        <th>编号</th>
+                        <th>角色</th>
+                        <th>阵营</th>
+                        <th>技能</th>
+                    </tr>
+                </thead>
+                <tbody id="playerTable">
+                    <!-- 动态生成 -->
+                </tbody>
+            </table>
+            
+            <div class="share-section">
+                <h3>📱 分享给玩家</h3>
+                <p>复制下方链接发给所有玩家，他们打开后输入编号就能看到自己的角色：</p>
+                <input type="text" id="shareLink" readonly>
+                <button class="action-btn" onclick="copyLink()" style="margin-top: 10px;">📋 复制链接</button>
+                
+                <div style="margin-top: 20px; padding: 15px; background: rgba(76, 201, 240, 0.1); border-radius: 8px;">
+                    <p>💡 <strong>房主须知：</strong></p>
+                    <p>1. 把链接发给所有玩家</p>
+                    <p>2. 告诉每个玩家他们的编号（上表中"编号"列）</p>
+                    <p>3. 玩家打开链接 → 选择"玩家查看" → 输入编号 → 看到自己的角色</p>
+                </div>
+            </div>
+            
+            <h3>👥 玩家身份对应表（仅房主可见）</h3>
+            <div id="roleCards">
+                <!-- 角色卡片动态生成 -->
+            </div>
+        </div>
+    </div>
+    
+    <!-- 玩家模式 -->
+    <div id="playerMode" class="hidden">
+        <div class="view-panel">
+            <h2>👤 查看我的角色</h2>
+            
+            <div class="config-group" style="margin: 30px 0;">
+                <label>🔢 请输入你的玩家编号 (1-10)</label>
+                <input type="number" id="playerNumber" min="1" max="10" placeholder="例如：1、2、3..." style="font-size: 1.2rem;">
+            </div>
+            
+            <div class="action-buttons">
+                <button class="action-btn" onclick="viewMyRole()">👁️ 查看我的角色</button>
+                <button class="action-btn reset" onclick="resetView()">↩️ 重新输入</button>
+            </div>
+            
+            <div id="myRoleView" class="hidden" style="margin-top: 30px;">
+                <!-- 玩家角色显示区域 -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ==================== 角色数据 ====================
+        const ROLES = {
+            wolf: [
+                { name: '大哥', skill: '猜码胜利时败者喝一杯，连续两胜可击杀一名玩家' },
+                { name: '掠夺者', skill: '第一次胜利后必须继续猜码，连赢则淘汰对方并夺取技能' },
+                { name: '蔡文姬', skill: '猜码失败时可令对手技能永久失效' },
+                { name: '暗杀者', skill: '猜码胜利时败者被淘汰但不亮身份牌' },
+                { name: '战术家', skill: '猜码改为三局两胜，可请其他玩家代猜一局' },
+                { name: '复仇者', skill: '被淘汰时，淘汰你的人下次猜码只能出0-2' }
+            ],
+            dog: [
+                { name: '龟男', skill: '猜码失败时给赢家一次免死机会' },
+                { name: '护士', skill: '可复活一名被淘汰的玩家' },
+                { name: '田园女拳', skill: '猜码失败时可要求重猜，重猜再败则本方罚酒翻倍' },
+                { name: '阿发', skill: '可使一次技能发动无效' },
+                { name: '缚灵者', skill: '猜码前可令对手只能出3-5' },
+                { name: '双子座', skill: '第一次猜码失败视为平局，获得重猜机会' },
+                { name: '捕快', skill: '猜码前可查看一名玩家的具体角色' },
+                { name: '先驱', skill: '作为首任擂主，可秘密查验一人身份' },
+                { name: '猎人', skill: '被淘汰时可指定一名玩家一同淘汰' }
+            ],
+            neutral: [
+                { name: '小丑', skill: '首次猜码胜负反转，亮明身份后失效' },
+                { name: '呆呆鸟', skill: '第一个被淘汰直接获胜，否则正常淘汰' },
+                { name: '绿茶', skill: '可请其他玩家代猜一次码' },
+                { name: '卢本伟', skill: '连续淘汰三人后，根据码数总和决定效果' }
+            ]
+        };
+        
+        let gameData = {
+            players: [],
+            code: null,
+            timestamp: null
+        };
+        
+        // ==================== 页面功能 ====================
+        function showMode(mode) {
+            // 更新按钮状态
+            document.querySelectorAll('.mode-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            event.target.classList.add('active');
+            
+            // 显示对应模式
+            document.getElementById('hostMode').classList.toggle('hidden', mode !== 'host');
+            document.getElementById('playerMode').classList.toggle('hidden', mode !== 'player');
+            
+            // 如果是玩家模式，检查URL参数
+            if (mode === 'player') {
+                checkUrlParams();
+            }
+        }
+        
+        function setPreset(presetName) {
+            const presets = {
+                '5人局': { total: 5, wolf: 1, dog: 3, neutral: 1 },
+                '6人局': { total: 6, wolf: 2, dog: 3, neutral: 1 },
+                '8人局': { total: 8, wolf: 2, dog: 4, neutral: 2 }
+            };
+            
+            const preset = presets[presetName];
+            if (preset) {
+                document.getElementById('totalPlayers').value = preset.total;
+                document.getElementById('wolfCount').value = preset.wolf;
+                document.getElementById('dogCount').value = preset.dog;
+                document.getElementById('neutralCount').value = preset.neutral;
+                
+                alert(`✅ 已设置为 ${presetName}`);
+            }
+        }
+        
+        function generateRoles() {
+            const total = parseInt(document.getElementById('totalPlayers').value);
+            const wolfCount = parseInt(document.getElementById('wolfCount').value);
+            const dogCount = parseInt(document.getElementById('dogCount').value);
+            const neutralCount = parseInt(document.getElementById('neutralCount').value);
+            
+            // 验证总数
+            if (wolfCount + dogCount + neutralCount !== total) {
+                alert(`❌ 人数不匹配！\n狼${wolfCount} + 狗${dogCount} + 中立${neutralCount} = ${wolfCount + dogCount + neutralCount}\n总人数应为：${total}`);
+                return;
+            }
+            
+            // 准备角色池
+            const wolfPool = [...ROLES.wolf].sort(() => Math.random() - 0.5);
+            const dogPool = [...ROLES.dog].sort(() => Math.random() - 0.5);
+            const neutralPool = [...ROLES.neutral].sort(() => Math.random() - 0.5);
+            
+            // 生成玩家列表
+            const players = [];
+            
+            // 分配狼派
+            for (let i = 0; i < wolfCount; i++) {
+                if (wolfPool.length === 0) break;
+                players.push({
+                    number: players.length + 1,
+                    role: wolfPool.pop(),
+                    faction: 'wolf'
+                });
+            }
+            
+            // 分配狗派
+            for (let i = 0; i < dogCount; i++) {
+                if (dogPool.length === 0) break;
+                players.push({
+                    number: players.length + 1,
+                    role: dogPool.pop(),
+                    faction: 'dog'
+                });
+            }
+            
+            // 分配中立
+            for (let i = 0; i < neutralCount; i++) {
+                if (neutralPool.length === 0) break;
+                players.push({
+                    number: players.length + 1,
+                    role: neutralPool.pop(),
+                    faction: 'neutral'
+                });
+            }
+            
+            // 打乱顺序但保留编号
+            players.sort(() => Math.random() - 0.5);
+            
+            // 保存数据
+            gameData.players = players;
+            gameData.timestamp = Date.now();
+            
+            // 生成分享代码（简化版，只包含时间戳和随机码）
+            const randomCode = Math.random().toString(36).substr(2, 8).toUpperCase();
+            gameData.code = `${gameData.timestamp}_${randomCode}`;
+            
+            // 保存到本地存储
+            localStorage.setItem('wolfdog_game_' + gameData.code, JSON.stringify(gameData));
+            
+            // 显示结果
+            displayResults();
+            
+            // 生成分享链接
+            generateShareLink();
+        }
+        
+        function displayResults() {
+            const tableBody = document.getElementById('playerTable');
+            const roleCards = document.getElementById('roleCards');
+            
+            tableBody.innerHTML = '';
+            roleCards.innerHTML = '';
+            
+            gameData.players.forEach(player => {
+                // 添加到表格
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td style="font-weight: bold; font-size: 1.2rem;">${player.number}</td>
+                    <td><strong>${player.role.name}</strong></td>
+                    <td>${player.faction === 'wolf' ? '🐺 狼派' : player.faction === 'dog' ? '🐕 狗派' : '⚖️ 中立'}</td>
+                    <td style="font-size: 0.9rem; color: #a0aec0;">${player.role.skill}</td>
+                `;
+                tableBody.appendChild(row);
+                
+                // 添加到角色卡片
+                const card = document.createElement('div');
+                card.className = `role-card ${player.faction}`;
+                card.innerHTML = `
+                    <div class="role-header">
+                        <div class="role-name">${player.role.name}</div>
+                        <div class="role-faction">
+                            ${player.faction === 'wolf' ? '狼派' : player.faction === 'dog' ? '狗派' : '中立'}
+                        </div>
+                    </div>
+                    <p style="margin: 10px 0; color: #4a5568;">${player.role.skill}</p>
+                    <div style="font-size: 0.9rem; color: #718096;">玩家编号：<strong>${player.number}</strong></div>
+                `;
+                roleCards.appendChild(card);
+            });
+            
+            // 显示结果区域
+            document.getElementById('results').classList.remove('hidden');
+            
+            // 滚动到结果
+            setTimeout(() => {
+                document.getElementById('results').scrollIntoView({ behavior: 'smooth' });
+            }, 100);
+            
+            alert(`✅ 角色分配完成！\n共 ${gameData.players.length} 名玩家\n请分享链接给所有人`);
+        }
+        
+        function generateShareLink() {
+            // 获取当前页面URL（去掉查询参数）
+            let baseUrl = window.location.href.split('?')[0];
+            
+            // 如果是 file:// 协议，提示用户需要上传到网络
+            if (baseUrl.startsWith('file://')) {
+                document.getElementById('shareLink').value = "⚠️ 本地文件无法分享，请上传到网络服务器";
+                return;
+            }
+            
+            // 生成分享链接
+            const shareUrl = `${baseUrl}?game=${gameData.code}&mode=player`;
+            document.getElementById('shareLink').value = shareUrl;
+        }
+        
+        function copyLink() {
+            const shareInput = document.getElementById('shareLink');
+            
+            if (shareInput.value.includes('本地文件无法分享')) {
+                alert('请将本文件上传到以下任一网站：\n\n1. Netlify (https://app.netlify.com/drop)\n2. GitHub Pages\n3. 任何静态文件托管服务\n\n上传后重新打开生成的链接即可分享。');
+                return;
+            }
+            
+            shareInput.select();
+            shareInput.setSelectionRange(0, 99999);
+            
+            try {
+                navigator.clipboard.writeText(shareInput.value).then(() => {
+                    alert('✅ 链接已复制！\n\n请将链接发给所有玩家。\n提醒玩家：打开链接后选择"玩家查看"，输入你告诉他的编号。');
+                });
+            } catch (err) {
+                // 降级方案
+                document.execCommand('copy');
+                alert('✅ 链接已复制到剪贴板！');
+            }
+        }
+        
+        function resetGame() {
+            if (confirm('确定要重新开始吗？当前分配结果将被清除。')) {
+                document.getElementById('results').classList.add('hidden');
+                gameData = { players: [], code: null, timestamp: null };
+            }
+        }
+        
+        // ==================== 玩家查看功能 ====================
+        function checkUrlParams() {
+            const urlParams = new URLSearchParams(window.location.search);
+            const gameCode = urlParams.get('game');
+            
+            if (gameCode) {
+                document.getElementById('playerNumber').focus();
+                
+                // 从URL中获取编号
+                const playerNum = urlParams.get('player');
+                if (playerNum) {
+                    document.getElementById('playerNumber').value = playerNum;
+                    viewMyRole();
+                }
+            }
+        }
+        
+        function viewMyRole() {
+            const playerNumber = parseInt(document.getElementById('playerNumber').value);
+            
+            if (!playerNumber || playerNumber < 1 || playerNumber > 10) {
+                alert('请输入有效的玩家编号 (1-10)');
+                return;
+            }
+            
+            // 尝试从本地存储获取游戏数据
+            const urlParams = new URLSearchParams(window.location.search);
+            const gameCode = urlParams.get('game');
+            
+            let gameData = null;
+            
+            if (gameCode) {
+                // 从本地存储查找游戏数据
+                const storedData = localStorage.getItem('wolfdog_game_' + gameCode);
+                if (storedData) {
+                    gameData = JSON.parse(storedData);
+                }
+            }
+            
+            const myRoleView = document.getElementById('myRoleView');
+            
+            if (!gameData) {
+                // 如果没有游戏数据，显示通用界面
+                myRoleView.innerHTML = `
+                    <div class="role-card" style="border-color: #4cc9f0;">
+                        <div class="role-header">
+                            <div class="role-name">玩家 ${playerNumber}</div>
+                            <div class="role-faction" style="background: #4cc9f0;">等待分配</div>
+                        </div>
+                        <p style="margin: 20px 0; color: #4a5568; font-size: 1.1rem;">
+                            请让房主告诉你对应的角色：
+                        </p>
+                        <div style="background: #f7fafc; padding: 15px; border-radius: 8px; color: #2d3748;">
+                            <p>📝 记录你的角色：</p>
+                            <p>我是 <strong>${playerNumber} 号</strong>玩家</p>
+                            <p>我的角色是：________________</p>
+                            <p>我的阵营是：________________</p>
+                            <p>我的技能：________________</p>
+                        </div>
+                        <div style="margin-top: 20px; padding: 15px; background: rgba(76, 201, 240, 0.1); border-radius: 8px;">
+                            <p>💡 提示：被淘汰时，亮出此页面</p>
+                        </div>
+                    </div>
+                `;
+            } else {
+                // 如果有游戏数据，查找该玩家的角色
+                const player = gameData.players.find(p => p.number === playerNumber);
+                
+                if (player) {
+                    myRoleView.innerHTML = `
+                        <div class="role-card ${player.faction}">
+                            <div class="role-header">
+                                <div class="role-name">${player.role.name}</div>
+                                <div class="role-faction">
+                                    ${player.faction === 'wolf' ? '狼派' : player.faction === 'dog' ? '狗派' : '中立'}
+                                </div>
+                            </div>
+                            <div style="margin: 20px 0;">
+                                <p style="font-size: 1.1rem; color: #4a5568; margin-bottom: 10px;">📜 技能描述：</p>
+                                <p style="background: #f7fafc; padding: 15px; border-radius: 8px; color: #2d3748;">
+                                    ${player.role.skill}
+                                </p>
+                            </div>
+                            <div style="font-size: 0.9rem; color: #718096;">
+                                玩家编号：<strong>${player.number}</strong>
+                            </div>
+                            <div style="margin-top: 20px; padding: 15px; background: rgba(76, 201, 240, 0.1); border-radius: 8px;">
+                                <p>💡 提示：被淘汰时，亮出此页面</p>
+                            </div>
+                        </div>
+                    `;
+                } else {
+                    myRoleView.innerHTML = `
+                        <div class="role-card" style="border-color: #f72585;">
+                            <div class="role-header">
+                                <div class="role-name">未找到角色</div>
+                                <div class="role-faction" style="background: #f72585;">错误</div>
+                            </div>
+                            <p style="margin: 20px 0; color: #4a5568;">
+                                未找到编号 ${playerNumber} 的角色。<br>
+                                请确认编号是否正确，或联系房主。
+                            </p>
+                        </div>
+                    `;
+                }
+            }
+            
+            myRoleView.classList.remove('hidden');
+            
+            // 滚动到结果
+            setTimeout(() => {
+                myRoleView.scrollIntoView({ behavior: 'smooth' });
+            }, 100);
+        }
+        
+        function resetView() {
+            document.getElementById('myRoleView').classList.add('hidden');
+            document.getElementById('playerNumber').value = '';
+            document.getElementById('playerNumber').focus();
+        }
+        
+        // ==================== 页面加载 ====================
+        window.onload = function() {
+            // 检查URL参数，自动进入相应模式
+            const urlParams = new URLSearchParams(window.location.search);
+            const mode = urlParams.get('mode');
+            
+            if (mode === 'player') {
+                showMode('player');
+            }
+        };
+    </script>
+</body>
+</html>
